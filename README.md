@@ -25,7 +25,7 @@ Jason Li, and
 
 # Data Pipeline
 
-Our scalable pipeline turns raw motion-centric videos into high-quality, region-level motion captions through four stages: **(1)** spatial focal cropping of the referred region, **(2)** region-and-global captioning per event, **(3)** *self-bootstrap* refinement that iteratively poses and judges fine-grained claims to suppress hallucinations, and **(4)** summarization into temporally grounded, per-event region motion captions. This yields the 159K samples in **MotionAtlas-Data**.
+Our scalable pipeline turns raw motion-centric videos into high-quality, region-level motion captions through four stages: **(1)** spatiotemporal focal cropping of the referred region, **(2)** region-and-global captioning per event, **(3)** *self-bootstrap* refinement that iteratively poses and judges fine-grained claims to suppress hallucinations, and **(4)** summarization into grounded, per-event region motion captions. This yields the 159K samples in **MotionAtlas-Data**.
 
 ![](./assets/data_pipeline.png)
 
