@@ -43,6 +43,8 @@ The benchmark contains 2,073 questions. Gemini’s content filter blocked 13 req
 
 **Prompt sensitivity.** Short and Training use the same instruction and image layout. MotionAtlas-4B scores highest with its training prompt in both settings under all three judges. With the detailed motion prompt, both Qwen judges score the base model higher.
 
+[Caption Prompt Comparison](scripts/compare_caption_prompts.py) · `--prompt all --setting both`
+
 <details>
 <summary>View captions, sampling details and correct answer counts</summary>
 
