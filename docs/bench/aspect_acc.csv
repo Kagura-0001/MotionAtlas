@@ -1,0 +1,25 @@
+label_version,grouping,judge,caption_model,prompt,mode,Overall ACC (%),Spatial ACC (%),Parts ACC (%),Kinematics ACC (%),Interaction ACC (%),State ACC (%),Camera ACC (%),Overall correct (n=2073),Spatial correct (n=590),Parts correct (n=586),Kinematics correct (n=425),Interaction correct (n=270),State correct (n=158),Camera correct (n=44)
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,Qwen3-VL-4B-Instruct,Short,First,12.20,11.36,17.24,7.06,11.48,13.29,6.82,253,67,101,30,31,21,3
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,Qwen3-VL-4B-Instruct,Benchmark,First,21.66,21.69,23.55,17.18,19.63,29.75,22.73,449,128,138,73,53,47,10
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,Qwen3-VL-4B-Instruct,Detailed motion,First,21.08,23.05,24.74,15.29,17.04,25.32,11.36,437,136,145,65,46,40,5
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,MotionAtlas-4B,Training,First,35.17,36.10,35.49,29.88,35.56,43.04,38.64,729,213,208,127,96,68,17
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,MotionAtlas-4B,Benchmark,First,22.96,21.02,24.40,20.24,24.44,32.28,13.64,476,124,143,86,66,51,6
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,MotionAtlas-4B,Detailed motion,First,17.08,18.81,13.48,16.24,15.93,26.58,22.73,354,111,79,69,43,42,10
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,Qwen3-VL-4B-Instruct,Short,Full,15.39,12.71,20.14,10.59,13.70,25.95,6.82,319,75,118,45,37,41,3
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,Qwen3-VL-4B-Instruct,Benchmark,Full,21.71,20.85,25.77,17.88,19.26,25.95,15.91,450,123,151,76,52,41,7
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,Qwen3-VL-4B-Instruct,Detailed motion,Full,23.40,25.59,24.06,21.65,16.30,32.91,11.36,485,151,141,92,44,52,5
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,MotionAtlas-4B,Training,Full,34.73,32.71,35.32,34.35,34.44,43.04,29.55,720,193,207,146,93,68,13
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,MotionAtlas-4B,Benchmark,Full,22.77,19.83,24.74,21.18,24.81,28.48,18.18,472,117,145,90,67,45,8
+2026-12-26-fig3-reconstruction,aspect,Qwen3.8-27B,MotionAtlas-4B,Detailed motion,Full,17.80,17.12,18.09,16.00,17.41,27.85,6.82,369,101,106,68,47,44,3
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,Qwen3-VL-4B-Instruct,Short,First,8.10,7.46,11.43,5.41,6.67,8.86,4.55,168,44,67,23,18,14,2
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,Qwen3-VL-4B-Instruct,Benchmark,First,12.98,12.03,13.48,14.59,8.89,15.82,18.18,269,71,79,62,24,25,8
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,Qwen3-VL-4B-Instruct,Detailed motion,First,13.31,15.76,14.33,12.24,9.26,12.03,6.82,276,93,84,52,25,19,3
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,MotionAtlas-4B,Training,First,25.18,24.92,24.40,24.00,22.96,33.54,34.09,522,147,143,102,62,53,15
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,MotionAtlas-4B,Benchmark,First,14.47,12.71,15.53,13.65,13.70,22.78,6.82,300,75,91,58,37,36,3
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,MotionAtlas-4B,Detailed motion,First,10.52,11.53,7.85,10.12,9.26,18.99,13.64,218,68,46,43,25,30,6
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,Qwen3-VL-4B-Instruct,Short,Full,9.99,8.64,12.63,7.76,7.78,16.46,4.55,207,51,74,33,21,26,2
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,Qwen3-VL-4B-Instruct,Benchmark,Full,12.25,11.53,14.85,10.59,7.78,17.09,13.64,254,68,87,45,21,27,6
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,Qwen3-VL-4B-Instruct,Detailed motion,Full,16.55,18.31,16.04,16.00,11.48,24.05,9.09,343,108,94,68,31,38,4
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,MotionAtlas-4B,Training,Full,24.94,22.71,24.23,27.06,22.96,33.54,25.00,517,134,142,115,62,53,11
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,MotionAtlas-4B,Benchmark,Full,15.44,13.05,17.06,15.76,15.19,18.35,13.64,320,77,100,67,41,29,6
+2026-12-26-fig3-reconstruction,aspect,Qwen3-14B,MotionAtlas-4B,Detailed motion,Full,11.29,9.66,12.29,11.29,9.63,17.72,6.82,234,57,72,48,26,28,3

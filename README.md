@@ -71,6 +71,61 @@ All three judges evaluated the same [four published caption sets](https://huggin
 
 </details>
 
+### Per-aspect ACC on 2,073 questions
+
+[aspect_labels.csv](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench/resolve/main/annotations/aspect_labels.csv) · [aspect_acc.csv](docs/bench/aspect_acc.csv)
+
+<table>
+  <tbody>
+    <tr><th colspan="9" align="left">Judge · Qwen3.8-27B</th></tr>
+    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
+    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Short</em></td><td>First</td><td align="right">12.20</td><td align="right">11.36</td><td align="right">17.24</td><td align="right">7.06</td><td align="right">11.48</td><td align="right">13.29</td><td align="right">6.82</td></tr>
+    <tr><td>Full</td><td align="right">15.39</td><td align="right">12.71</td><td align="right">20.14</td><td align="right">10.59</td><td align="right">13.70</td><td align="right">25.95</td><td align="right">6.82</td></tr>
+    <tr><td rowspan="2">MotionAtlas-4B<br><em>Training</em></td><td>First</td><td align="right"><strong>35.17</strong></td><td align="right"><strong>36.10</strong></td><td align="right"><strong>35.49</strong></td><td align="right"><strong>29.88</strong></td><td align="right"><strong>35.56</strong></td><td align="right"><strong>43.04</strong></td><td align="right"><strong>38.64</strong></td></tr>
+    <tr><td>Full</td><td align="right"><strong>34.73</strong></td><td align="right"><strong>32.71</strong></td><td align="right"><strong>35.32</strong></td><td align="right"><strong>34.35</strong></td><td align="right"><strong>34.44</strong></td><td align="right"><strong>43.04</strong></td><td align="right"><strong>29.55</strong></td></tr>
+  </tbody>
+  <tbody>
+    <tr><th colspan="9" align="left">Judge · Qwen3-14B</th></tr>
+    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
+    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Short</em></td><td>First</td><td align="right">8.10</td><td align="right">7.46</td><td align="right">11.43</td><td align="right">5.41</td><td align="right">6.67</td><td align="right">8.86</td><td align="right">4.55</td></tr>
+    <tr><td>Full</td><td align="right">9.99</td><td align="right">8.64</td><td align="right">12.63</td><td align="right">7.76</td><td align="right">7.78</td><td align="right">16.46</td><td align="right">4.55</td></tr>
+    <tr><td rowspan="2">MotionAtlas-4B<br><em>Training</em></td><td>First</td><td align="right"><strong>25.18</strong></td><td align="right"><strong>24.92</strong></td><td align="right"><strong>24.40</strong></td><td align="right"><strong>24.00</strong></td><td align="right"><strong>22.96</strong></td><td align="right"><strong>33.54</strong></td><td align="right"><strong>34.09</strong></td></tr>
+    <tr><td>Full</td><td align="right"><strong>24.94</strong></td><td align="right"><strong>22.71</strong></td><td align="right"><strong>24.23</strong></td><td align="right"><strong>27.06</strong></td><td align="right"><strong>22.96</strong></td><td align="right"><strong>33.54</strong></td><td align="right"><strong>25.00</strong></td></tr>
+  </tbody>
+</table>
+
+<details>
+<summary>Benchmark and Detailed motion · 16 rows</summary>
+
+<table>
+  <tbody>
+    <tr><th colspan="9" align="left">Judge · Qwen3.8-27B</th></tr>
+    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
+    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Benchmark</em></td><td>First</td><td align="right">21.66</td><td align="right"><strong>21.69</strong></td><td align="right">23.55</td><td align="right">17.18</td><td align="right">19.63</td><td align="right">29.75</td><td align="right"><strong>22.73</strong></td></tr>
+    <tr><td>Full</td><td align="right">21.71</td><td align="right"><strong>20.85</strong></td><td align="right"><strong>25.77</strong></td><td align="right">17.88</td><td align="right">19.26</td><td align="right">25.95</td><td align="right">15.91</td></tr>
+    <tr><td rowspan="2">MotionAtlas-4B<br><em>Benchmark</em></td><td>First</td><td align="right"><strong>22.96</strong></td><td align="right">21.02</td><td align="right"><strong>24.40</strong></td><td align="right"><strong>20.24</strong></td><td align="right"><strong>24.44</strong></td><td align="right"><strong>32.28</strong></td><td align="right">13.64</td></tr>
+    <tr><td>Full</td><td align="right"><strong>22.77</strong></td><td align="right">19.83</td><td align="right">24.74</td><td align="right"><strong>21.18</strong></td><td align="right"><strong>24.81</strong></td><td align="right"><strong>28.48</strong></td><td align="right"><strong>18.18</strong></td></tr>
+    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Detailed motion</em></td><td>First</td><td align="right"><strong>21.08</strong></td><td align="right"><strong>23.05</strong></td><td align="right"><strong>24.74</strong></td><td align="right">15.29</td><td align="right"><strong>17.04</strong></td><td align="right">25.32</td><td align="right">11.36</td></tr>
+    <tr><td>Full</td><td align="right"><strong>23.40</strong></td><td align="right"><strong>25.59</strong></td><td align="right"><strong>24.06</strong></td><td align="right"><strong>21.65</strong></td><td align="right">16.30</td><td align="right"><strong>32.91</strong></td><td align="right"><strong>11.36</strong></td></tr>
+    <tr><td rowspan="2">MotionAtlas-4B<br><em>Detailed motion</em></td><td>First</td><td align="right">17.08</td><td align="right">18.81</td><td align="right">13.48</td><td align="right"><strong>16.24</strong></td><td align="right">15.93</td><td align="right"><strong>26.58</strong></td><td align="right"><strong>22.73</strong></td></tr>
+    <tr><td>Full</td><td align="right">17.80</td><td align="right">17.12</td><td align="right">18.09</td><td align="right">16.00</td><td align="right"><strong>17.41</strong></td><td align="right">27.85</td><td align="right">6.82</td></tr>
+  </tbody>
+  <tbody>
+    <tr><th colspan="9" align="left">Judge · Qwen3-14B</th></tr>
+    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
+    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Benchmark</em></td><td>First</td><td align="right">12.98</td><td align="right">12.03</td><td align="right">13.48</td><td align="right"><strong>14.59</strong></td><td align="right">8.89</td><td align="right">15.82</td><td align="right"><strong>18.18</strong></td></tr>
+    <tr><td>Full</td><td align="right">12.25</td><td align="right">11.53</td><td align="right">14.85</td><td align="right">10.59</td><td align="right">7.78</td><td align="right">17.09</td><td align="right"><strong>13.64</strong></td></tr>
+    <tr><td rowspan="2">MotionAtlas-4B<br><em>Benchmark</em></td><td>First</td><td align="right"><strong>14.47</strong></td><td align="right"><strong>12.71</strong></td><td align="right"><strong>15.53</strong></td><td align="right">13.65</td><td align="right"><strong>13.70</strong></td><td align="right"><strong>22.78</strong></td><td align="right">6.82</td></tr>
+    <tr><td>Full</td><td align="right"><strong>15.44</strong></td><td align="right"><strong>13.05</strong></td><td align="right"><strong>17.06</strong></td><td align="right"><strong>15.76</strong></td><td align="right"><strong>15.19</strong></td><td align="right"><strong>18.35</strong></td><td align="right"><strong>13.64</strong></td></tr>
+    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Detailed motion</em></td><td>First</td><td align="right"><strong>13.31</strong></td><td align="right"><strong>15.76</strong></td><td align="right"><strong>14.33</strong></td><td align="right"><strong>12.24</strong></td><td align="right"><strong>9.26</strong></td><td align="right">12.03</td><td align="right">6.82</td></tr>
+    <tr><td>Full</td><td align="right"><strong>16.55</strong></td><td align="right"><strong>18.31</strong></td><td align="right"><strong>16.04</strong></td><td align="right"><strong>16.00</strong></td><td align="right"><strong>11.48</strong></td><td align="right"><strong>24.05</strong></td><td align="right"><strong>9.09</strong></td></tr>
+    <tr><td rowspan="2">MotionAtlas-4B<br><em>Detailed motion</em></td><td>First</td><td align="right">10.52</td><td align="right">11.53</td><td align="right">7.85</td><td align="right">10.12</td><td align="right"><strong>9.26</strong></td><td align="right"><strong>18.99</strong></td><td align="right"><strong>13.64</strong></td></tr>
+    <tr><td>Full</td><td align="right">11.29</td><td align="right">9.66</td><td align="right">12.29</td><td align="right">11.29</td><td align="right">9.63</td><td align="right">17.72</td><td align="right">6.82</td></tr>
+  </tbody>
+</table>
+
+</details>
+
 ## Overview
 
 **TL;DR**: MotionAtlas is a system for **detailed captioning of motion-centric videos**, comprising (1) a human-annotated benchmark for *region-aware* motion understanding, (2) a scalable, high-quality data pipeline, and (3) a family of Video-MLLMs. Given a video and a spatiotemporal mask, MotionAtlas describes the motion *within the target region*, alleviating visual clutter and motion entanglement, and enabling reliable, quantifiable evaluation.
