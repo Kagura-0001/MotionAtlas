@@ -15,11 +15,67 @@ Jason Li, and
 
 [[Paper](https://arxiv.org/abs/2606.29531)] | [[Project Page](https://kagura-0001.github.io/projects/MotionAtlas/)] | [[GitHub](https://github.com/Kagura-0001/MotionAtlas)] | [[MotionAtlas-Data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data)] | [[MotionAtlas-Bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench)] | [[Model](https://huggingface.co/maxLWSv2/MotionAtlas-4B)] | [[Citation](#citation)]
 
+> [!IMPORTANT]
+> **[Table 5](https://arxiv.org/pdf/2606.29531v1#page=10) is under review.** For Qwen3-VL-4B and MotionAtlas-4B, Full − First is exactly **+2.4 percentage points** overall and in each of the six categories.
+>
+> We could not verify the affected rows against the original per-question records. Please use the new 4B results below. Re-evaluation of other models is ongoing.
+
+## MotionAtlas-Bench 4B re-evaluation
+
+**ACC (%) by judge on 2,061 shared questions** · First = First Mask · Full = Overlay All
+
+<table>
+  <thead>
+    <tr><th rowspan="2" align="left">Caption model</th><th rowspan="2" align="left">Prompt</th><th colspan="2">Gemini 2.5 Pro</th><th colspan="2">Qwen3.8-27B</th><th colspan="2">Qwen3-14B</th></tr>
+    <tr><th>First</th><th>Full</th><th>First</th><th>Full</th><th>First</th><th>Full</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Qwen3-VL-4B-Instruct</td><td>Short</td><td align="right">10.09</td><td align="right">14.56</td><td align="right">12.18</td><td align="right">15.38</td><td align="right">8.05</td><td align="right">10.00</td></tr>
+    <tr><td>Qwen3-VL-4B-Instruct</td><td>Benchmark</td><td align="right">21.69</td><td align="right">20.23</td><td align="right">21.59</td><td align="right">21.64</td><td align="right">12.91</td><td align="right">12.23</td></tr>
+    <tr><td>Qwen3-VL-4B-Instruct</td><td>Detailed motion</td><td align="right">18.97</td><td align="right">21.88</td><td align="right">21.06</td><td align="right">23.34</td><td align="right">13.29</td><td align="right">16.55</td></tr>
+    <tr><td>MotionAtlas-4B</td><td>Training</td><td align="right"><strong>31.00</strong></td><td align="right"><strong>29.16</strong></td><td align="right"><strong>35.18</strong></td><td align="right"><strong>34.64</strong></td><td align="right"><strong>25.18</strong></td><td align="right"><strong>24.84</strong></td></tr>
+    <tr><td>MotionAtlas-4B</td><td>Benchmark</td><td align="right">—</td><td align="right">—</td><td align="right">22.90</td><td align="right">22.71</td><td align="right">14.41</td><td align="right">15.43</td></tr>
+    <tr><td>MotionAtlas-4B</td><td>Detailed motion</td><td align="right">—</td><td align="right">—</td><td align="right">17.03</td><td align="right">17.76</td><td align="right">10.43</td><td align="right">11.21</td></tr>
+  </tbody>
+</table>
+
+The benchmark contains 2,073 questions. Gemini’s content filter blocked 13 requests across 12 questions. We excluded those 12 questions for all three judges. A dash means no result is available.
+
+**Prompt sensitivity.** Short and Training use the same instruction and image layout. MotionAtlas-4B scores highest with its training prompt in both settings under all three judges. With the detailed motion prompt, both Qwen judges score the base model higher.
+
+<details>
+<summary>View captions, sampling details and correct answer counts</summary>
+
+All three judges evaluated the same [four published caption sets](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench/tree/f82bcae2967015e4227d24a12f46727f279f744e/model_captions). We also tested MotionAtlas-4B with the Benchmark and Detailed motion prompts using both Qwen judges.
+
+- **Prompts.** Short and Training use “Describe the highlighted object in detail.” without frame labels. Benchmark and Detailed motion use numbered frames.
+- **Frames.** Both settings start with 16 uniformly sampled frames. First adds the earliest annotated frame if absent, giving 16 frames for 87 targets and 17 for 20 targets. Full uses 16 frames for all 107 targets.
+- **Scoring.** Both Qwen judges use the same text prompt, with thinking disabled and temperature set to zero. Each judge receives one caption, a question and the original answer choices. We compare the selected option with the released answer key. Each question has equal weight.
+
+**Correct answers out of 2,061**
+
+<table>
+  <thead>
+    <tr><th rowspan="2" align="left">Caption model</th><th rowspan="2" align="left">Prompt</th><th colspan="2">Gemini 2.5 Pro</th><th colspan="2">Qwen3.8-27B</th><th colspan="2">Qwen3-14B</th></tr>
+    <tr><th>First</th><th>Full</th><th>First</th><th>Full</th><th>First</th><th>Full</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Qwen3-VL-4B-Instruct</td><td>Short</td><td align="right">208</td><td align="right">300</td><td align="right">251</td><td align="right">317</td><td align="right">166</td><td align="right">206</td></tr>
+    <tr><td>Qwen3-VL-4B-Instruct</td><td>Benchmark</td><td align="right">447</td><td align="right">417</td><td align="right">445</td><td align="right">446</td><td align="right">266</td><td align="right">252</td></tr>
+    <tr><td>Qwen3-VL-4B-Instruct</td><td>Detailed motion</td><td align="right">391</td><td align="right">451</td><td align="right">434</td><td align="right">481</td><td align="right">274</td><td align="right">341</td></tr>
+    <tr><td>MotionAtlas-4B</td><td>Training</td><td align="right">639</td><td align="right">601</td><td align="right">725</td><td align="right">714</td><td align="right">519</td><td align="right">512</td></tr>
+    <tr><td>MotionAtlas-4B</td><td>Benchmark</td><td align="right">—</td><td align="right">—</td><td align="right">472</td><td align="right">468</td><td align="right">297</td><td align="right">318</td></tr>
+    <tr><td>MotionAtlas-4B</td><td>Detailed motion</td><td align="right">—</td><td align="right">—</td><td align="right">351</td><td align="right">366</td><td align="right">215</td><td align="right">231</td></tr>
+  </tbody>
+</table>
+
+</details>
+
+## Overview
+
 **TL;DR**: MotionAtlas is a system for **detailed captioning of motion-centric videos**, comprising (1) a human-annotated benchmark for *region-aware* motion understanding, (2) a scalable, high-quality data pipeline, and (3) a family of Video-MLLMs. Given a video and a spatiotemporal mask, MotionAtlas describes the motion *within the target region*, alleviating visual clutter and motion entanglement, and enabling reliable, quantifiable evaluation.
 
 ![](./assets/teaser.png)
-
-![](./assets/data_gains.png)
 
 > **Abstract.** Unlike conventional global motion captioning, we focus on region-aware motion captioning: given a video and a spatiotemporal mask, the model generates precise descriptions of motion within the target region. We first build **MotionAtlas-Bench**, a comprehensive benchmark of 2,073 multiple-choice questions over a curated set of high-quality, motion-centric videos, to evaluate fine-grained motion understanding of the objects in question. We then design a rigorous, scalable data pipeline that leverages self-bootstrap refinement to suppress fine-grained hallucinations, yielding 159K high-quality motion captioning samples (**MotionAtlas-Data**). Finally, a tailored training data composition strategy delivers consistent and substantial gains across diverse baseline Video-MLLMs, including Molmo2 and Qwen3-VL. For instance, MotionAtlas-4B surpasses Qwen3-VL-4B by an average of 5.2 points across general motion benchmarks.
 
@@ -31,6 +87,7 @@ Our scalable pipeline turns raw motion-centric videos into high-quality, region-
 
 ## Updates
 
+- **Evaluation update** · [4B results across caption prompts and three judges](#motionatlas-bench-4b-re-evaluation)
 - **2026.06.30**: 🤗 Released the [MotionAtlas collection](https://huggingface.co/collections/maxLWSv2/motionatlas-6a3c4bb7c242d1946dc7fa41) on HuggingFace — [MotionAtlas-Bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench), [MotionAtlas-Data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data), and the [MotionAtlas-4B](https://huggingface.co/maxLWSv2/MotionAtlas-4B) model. Added MotionAtlas-Bench evaluation code under `evaluation/motionatlas_bench`.
 - **2026.06.21**: Repository initialized.
 
@@ -38,7 +95,7 @@ Our scalable pipeline turns raw motion-centric videos into high-quality, region-
 
 | Resource | Link | Description |
 | --- | --- | --- |
-| **MotionAtlas-Bench** | [🤗 maxLWSv2/motionatlas-bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench) | 2,073 region-level motion MCQs over 107 videos for evaluation. |
+| **MotionAtlas-Bench** | [🤗 maxLWSv2/motionatlas-bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench) | 2,073 region-level motion MCQs for 107 targets across 103 media items. |
 | **MotionAtlas-Data** | [🤗 maxLWSv2/motionatlas-data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data) | 159K high-quality region-level motion captioning samples for training. |
 | **MotionAtlas-4B** | [🤗 maxLWSv2/MotionAtlas-4B](https://huggingface.co/maxLWSv2/MotionAtlas-4B) | Video-MLLM fine-tuned with MotionAtlas-Data. |
 
@@ -86,26 +143,14 @@ Examples from **MotionAtlas-Data**. Given a user-specified region (highlighted i
   </tr>
 </table>
 
-# MotionAtlas-Bench Results
-
-| Model | SF Overall | SF Parts | SF Kinematics | FS Overall | FS Parts | FS Kinematics |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gemini 3 Pro | 36.4 | 34.7 | 32.0 | 36.5 | 33.5 | 38.1 |
-| GPT-5.2 | 36.9 | 34.0 | 34.2 | 37.6 | 38.8 | 36.6 |
-| Qwen3-VL-235B | 30.5 | 27.8 | 28.9 | 33.7 | 33.2 | 31.1 |
-| Qwen3-VL-4B | 19.3 | 20.0 | 14.1 | 21.7 | 22.4 | 16.5 |
-| MotionAtlas-4B (from Qwen3-VL-4B) | 27.7 | 27.9 | 26.9 | 30.1 | 30.3 | 29.3 |
-
-SF = Single-Frame Grounding, FS = Full-Sequence Grounding. Values are accuracy (%).
-
 # Evaluation Quick Start
 
 MotionAtlas-Bench evaluation code lives under `evaluation/motionatlas_bench`. It implements the **caption-to-judge** protocol used by the benchmark: a Video-MLLM first generates a target-object motion caption from highlighted video frames, then a text judge answers each MCQ given only that caption. The judge classifies every answer as `correct` / `wrong` / `miss`, from which we report **Accuracy**, **Recall** (tendency to describe the target motion rather than answer "not mentioned"), and **Precision** (correctness when the motion is explicitly mentioned), plus a `weighted_score`.
 
-The benchmark provides two increasingly difficult **grounding settings**:
+The benchmark supports two grounding settings.
 
-- **`first_mask`** (Single-Frame Grounding): the target mask is shown **only at its first visible frame**, so the model must track the entity through the clip — jointly testing spatial tracking and motion understanding.
-- **`overlay_all`** (Full-Sequence Grounding): per-frame masks are overlaid on **every frame**, removing tracking ambiguity to strictly measure intrinsic motion captioning capacity.
+- **`first_mask`** (First) provides the target location on one frame.
+- **`overlay_all`** (Full) provides the target location on every sampled frame with an annotation.
 
 ## 1. Environment
 
@@ -191,12 +236,6 @@ uv run python -m evaluation.motionatlas_bench.run_eval \
   --judge-api-key EMPTY \
   --judge-workers 16
 ```
-
-The reported metrics span six motion aspects — **Spatial**, **Parts**, **Kinematics**, **Interaction**, **State**, and **Camera**. See the paper for full benchmarked results across base models and grounding settings.
-
-<p align="center">
-  <img src="./assets/aspect_distribution.png" width="55%" alt="MotionAtlas-Bench aspect distribution" />
-</p>
 
 # Training
 
