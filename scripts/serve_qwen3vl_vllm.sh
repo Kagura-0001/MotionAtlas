@@ -26,6 +26,11 @@ MAX_NUM_SEQS="${MAX_NUM_SEQS:-16}"
 MAX_NUM_BATCHED_TOKENS="${MAX_NUM_BATCHED_TOKENS:-}"
 
 case "${MODEL_PROFILE}" in
+  motionatlas4b)
+    MODEL_PATH="${MODEL_PATH:-maxLWSv2/MotionAtlas-4B}"
+    DEFAULT_SERVED_MODEL_NAME="motionatlas-4b"
+    DEFAULT_TP_SIZE="1"
+    ;;
   qwen4b)
     MODEL_PATH="${MODEL_PATH:-Qwen/Qwen3-VL-4B-Instruct}"
     DEFAULT_SERVED_MODEL_NAME="qwen3-vl-4b"
@@ -46,6 +51,11 @@ case "${MODEL_PROFILE}" in
     DEFAULT_SERVED_MODEL_NAME="qwen3-vl-235b-a22b"
     DEFAULT_TP_SIZE="8"
     ;;
+  qwen38_judge)
+    MODEL_PATH="${MODEL_PATH:-Qwen/Qwen3.8-27B}"
+    DEFAULT_SERVED_MODEL_NAME="qwen3.8-27b-judge"
+    DEFAULT_TP_SIZE="2"
+    ;;
   custom)
     if [[ -z "${MODEL_PATH:-}" ]]; then
       echo "MODEL_PATH is required when MODEL_PROFILE=custom" >&2
@@ -55,7 +65,7 @@ case "${MODEL_PROFILE}" in
     DEFAULT_TP_SIZE="1"
     ;;
   *)
-    echo "Unknown MODEL_PROFILE=${MODEL_PROFILE}. Use qwen4b, qwen8b, qwen32b, qwen235b, or custom." >&2
+    echo "Unknown MODEL_PROFILE=${MODEL_PROFILE}. Use motionatlas4b, qwen4b, qwen8b, qwen32b, qwen235b, qwen38_judge, or custom." >&2
     exit 2
     ;;
 esac
@@ -103,6 +113,12 @@ fi
 
 if [[ -n "${DP_RPC_PORT}" ]]; then
   args+=(--data-parallel-rpc-port "${DP_RPC_PORT}")
+fi
+
+if [[ "${MODEL_PROFILE}" == "qwen38_judge" ]]; then
+  args+=(
+    --default-chat-template-kwargs '{"enable_thinking":false}'
+  )
 fi
 
 if [[ "${MODEL_PROFILE}" == "qwen235b" || "${ENABLE_EXPERT_PARALLEL:-0}" == "1" ]]; then

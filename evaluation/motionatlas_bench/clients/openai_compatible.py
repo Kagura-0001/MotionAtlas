@@ -45,10 +45,12 @@ class OpenAICompatibleClient:
         images: list[Image.Image],
         image_detail: str = "auto",
         image_format: str = "JPEG",
+        frame_labels: bool = True,
     ) -> list[dict[str, Any]]:
         content: list[dict[str, Any]] = []
         for index, image in enumerate(images, start=1):
-            content.append({"type": "text", "text": f"Frame {index}:"})
+            if frame_labels:
+                content.append({"type": "text", "text": f"Frame {index}:"})
             encoded = self.image_to_base64(image, image_format=image_format)
             mime = "image/png" if image_format.upper() == "PNG" else "image/jpeg"
             content.append(
@@ -109,6 +111,7 @@ class OpenAICompatibleClient:
         top_p: float = 1.0,
         system_prompt: Optional[str] = None,
         response_format: Optional[dict[str, Any]] = None,
+        extra_body: Optional[dict[str, Any]] = None,
     ) -> str:
         messages: list[dict[str, Any]] = []
         if system_prompt:
@@ -125,6 +128,8 @@ class OpenAICompatibleClient:
         }
         if response_format:
             payload["response_format"] = response_format
+        if extra_body:
+            payload.update(extra_body)
         return self._post_chat(payload)
 
     def chat_with_images(
@@ -138,6 +143,8 @@ class OpenAICompatibleClient:
         image_detail: str = "auto",
         image_format: str = "JPEG",
         mm_processor_kwargs: Optional[dict[str, Any]] = None,
+        frame_labels: bool = True,
+        extra_body: Optional[dict[str, Any]] = None,
     ) -> str:
         messages: list[dict[str, Any]] = []
         if system_prompt:
@@ -150,6 +157,7 @@ class OpenAICompatibleClient:
                     images,
                     image_detail=image_detail,
                     image_format=image_format,
+                    frame_labels=frame_labels,
                 ),
             }
         )
@@ -164,5 +172,7 @@ class OpenAICompatibleClient:
         }
         if mm_processor_kwargs:
             payload["mm_processor_kwargs"] = mm_processor_kwargs
+        if extra_body:
+            payload.update(extra_body)
 
         return self._post_chat(payload)

@@ -13,148 +13,545 @@ Anna Wang,
 Jason Li, and
 [Zhaoxiang Zhang](https://scholar.google.com/citations?user=qxWfV6cAAAAJ).
 
-[[Paper](https://arxiv.org/abs/2606.29531)] | [[Project Page](https://kagura-0001.github.io/projects/MotionAtlas/)] | [[GitHub](https://github.com/Kagura-0001/MotionAtlas)] | [[MotionAtlas-Data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data)] | [[MotionAtlas-Bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench)] | [[Model](https://huggingface.co/maxLWSv2/MotionAtlas-4B)] | [[Citation](#citation)]
+[[Paper](https://arxiv.org/abs/2606.29531)] | [[Project Page](https://kagura-0001.github.io/projects/MotionAtlas/)] | [[Leaderboard](#motionatlas-bench-leaderboard)] | [[Reproduce Guide](docs/reproduce_bench.md)] | [[MotionAtlas-Data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data)] | [[MotionAtlas-Bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench)] | [[Model](https://huggingface.co/maxLWSv2/MotionAtlas-4B)] | [[Citation](#citation)]
 
-> [!IMPORTANT]
-> **[Table 5](https://arxiv.org/pdf/2606.29531v1#page=10) is under review.** For Qwen3-VL-4B and MotionAtlas-4B, Full − First is exactly **+2.4 percentage points** overall and in each of the six categories.
->
-> We could not verify the affected rows against the original per-question records. Please use the new 4B results below. Re-evaluation of other models is ongoing.
+## News & Updates
 
-## MotionAtlas-Bench 4B re-evaluation
+- **[2026.12.27] MotionAtlas-Bench Leaderboard & Evaluation Update**
+  - **Expanded Leaderboard ([see results](#motionatlas-bench-leaderboard))**: Re-evaluated all 2,073 MCQs (107 targets) under a unified local Qwen3.8-27B judge and added newer models including Gemini Neon / Helium (XHigh), Qwen4-35B-A3B, Qwen3.8-27B, and Qwen3.6-27B / 35B-A3B (thinking and non-thinking).
+  - **New Benchmark Studies ([details below](#additional-benchmark-studies))**: Added 8 / 16 / 32-frame temporal scaling and prompt sensitivity (Short / Benchmark / Detailed) experiments across model families.
+  - **Evaluation Toolkit & Reproduction Guide**: Added `--prompt-preset`, `--no-frame-labels`, `--aspect-labels`, and `--judge-disable-thinking` to `evaluation/motionatlas_bench`, a judge-only reproduction helper (`scripts/judge_published_captions.py`) for published captions, and a standalone guide in [`docs/reproduce_bench.md`](docs/reproduce_bench.md).
+- **[2026.06.30]** Released the [MotionAtlas collection](https://huggingface.co/collections/maxLWSv2/motionatlas-6a3c4bb7c242d1946dc7fa41) on HuggingFace ([MotionAtlas-Bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench), [MotionAtlas-Data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data), [MotionAtlas-4B](https://huggingface.co/maxLWSv2/MotionAtlas-4B)) and initial evaluation code under `evaluation/motionatlas_bench`.
+- **[2026.06.21]** Repository initialized.
 
-**ACC (%) by judge on 2,061 shared questions** · First = First Mask · Full = Overlay All
-
-<table>
-  <thead>
-    <tr><th rowspan="2" align="left">Caption model</th><th rowspan="2" align="left">Prompt</th><th colspan="2">Gemini 2.5 Pro</th><th colspan="2">Qwen3.8-27B</th><th colspan="2">Qwen3-14B</th></tr>
-    <tr><th>First</th><th>Full</th><th>First</th><th>Full</th><th>First</th><th>Full</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Qwen3-VL-4B-Instruct</td><td>Short</td><td align="right">10.09</td><td align="right">14.56</td><td align="right">12.18</td><td align="right">15.38</td><td align="right">8.05</td><td align="right">10.00</td></tr>
-    <tr><td>Qwen3-VL-4B-Instruct</td><td>Benchmark</td><td align="right">21.69</td><td align="right">20.23</td><td align="right">21.59</td><td align="right">21.64</td><td align="right">12.91</td><td align="right">12.23</td></tr>
-    <tr><td>Qwen3-VL-4B-Instruct</td><td>Detailed motion</td><td align="right">18.97</td><td align="right">21.88</td><td align="right">21.06</td><td align="right">23.34</td><td align="right">13.29</td><td align="right">16.55</td></tr>
-    <tr><td>MotionAtlas-4B</td><td>Training</td><td align="right"><strong>31.00</strong></td><td align="right"><strong>29.16</strong></td><td align="right"><strong>35.18</strong></td><td align="right"><strong>34.64</strong></td><td align="right"><strong>25.18</strong></td><td align="right"><strong>24.84</strong></td></tr>
-    <tr><td>MotionAtlas-4B</td><td>Benchmark</td><td align="right">—</td><td align="right">—</td><td align="right">22.90</td><td align="right">22.71</td><td align="right">14.41</td><td align="right">15.43</td></tr>
-    <tr><td>MotionAtlas-4B</td><td>Detailed motion</td><td align="right">—</td><td align="right">—</td><td align="right">17.03</td><td align="right">17.76</td><td align="right">10.43</td><td align="right">11.21</td></tr>
-  </tbody>
-</table>
-
-The benchmark contains 2,073 questions. Gemini’s content filter blocked 13 requests across 12 questions. We excluded those 12 questions for all three judges. A dash means no result is available.
-
-**Prompt sensitivity.** Short and Training use the same instruction and image layout. MotionAtlas-4B scores highest with its training prompt in both settings under all three judges. With the detailed motion prompt, both Qwen judges score the base model higher.
-
-[Caption Prompt Comparison](scripts/compare_caption_prompts.py) · `--prompt all --setting both`
-
-<details>
-<summary>View captions, sampling details and correct answer counts</summary>
-
-All three judges evaluated the same [four published caption sets](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench/tree/f82bcae2967015e4227d24a12f46727f279f744e/model_captions). We also tested MotionAtlas-4B with the Benchmark and Detailed motion prompts using both Qwen judges.
-
-- **Prompts.** Short and Training use “Describe the highlighted object in detail.” without frame labels. Benchmark and Detailed motion use numbered frames.
-- **Frames.** Both settings start with 16 uniformly sampled frames. First adds the earliest annotated frame if absent, giving 16 frames for 87 targets and 17 for 20 targets. Full uses 16 frames for all 107 targets.
-- **Scoring.** Both Qwen judges use the same text prompt, with thinking disabled and temperature set to zero. Each judge receives one caption, a question and the original answer choices. We compare the selected option with the released answer key. Each question has equal weight.
-
-**Correct answers out of 2,061**
-
-<table>
-  <thead>
-    <tr><th rowspan="2" align="left">Caption model</th><th rowspan="2" align="left">Prompt</th><th colspan="2">Gemini 2.5 Pro</th><th colspan="2">Qwen3.8-27B</th><th colspan="2">Qwen3-14B</th></tr>
-    <tr><th>First</th><th>Full</th><th>First</th><th>Full</th><th>First</th><th>Full</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Qwen3-VL-4B-Instruct</td><td>Short</td><td align="right">208</td><td align="right">300</td><td align="right">251</td><td align="right">317</td><td align="right">166</td><td align="right">206</td></tr>
-    <tr><td>Qwen3-VL-4B-Instruct</td><td>Benchmark</td><td align="right">447</td><td align="right">417</td><td align="right">445</td><td align="right">446</td><td align="right">266</td><td align="right">252</td></tr>
-    <tr><td>Qwen3-VL-4B-Instruct</td><td>Detailed motion</td><td align="right">391</td><td align="right">451</td><td align="right">434</td><td align="right">481</td><td align="right">274</td><td align="right">341</td></tr>
-    <tr><td>MotionAtlas-4B</td><td>Training</td><td align="right">639</td><td align="right">601</td><td align="right">725</td><td align="right">714</td><td align="right">519</td><td align="right">512</td></tr>
-    <tr><td>MotionAtlas-4B</td><td>Benchmark</td><td align="right">—</td><td align="right">—</td><td align="right">472</td><td align="right">468</td><td align="right">297</td><td align="right">318</td></tr>
-    <tr><td>MotionAtlas-4B</td><td>Detailed motion</td><td align="right">—</td><td align="right">—</td><td align="right">351</td><td align="right">366</td><td align="right">215</td><td align="right">231</td></tr>
-  </tbody>
-</table>
-
-</details>
-
-### Per-aspect ACC on 2,073 questions
-
-[aspect_labels.csv](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench/resolve/main/annotations/aspect_labels.csv) · [aspect_acc.csv](docs/bench/aspect_acc.csv)
-
-<table>
-  <tbody>
-    <tr><th colspan="9" align="left">Judge · Qwen3.8-27B</th></tr>
-    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
-    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Short</em></td><td>First</td><td align="right">12.20</td><td align="right">11.36</td><td align="right">17.24</td><td align="right">7.06</td><td align="right">11.48</td><td align="right">13.29</td><td align="right">6.82</td></tr>
-    <tr><td>Full</td><td align="right">15.39</td><td align="right">12.71</td><td align="right">20.14</td><td align="right">10.59</td><td align="right">13.70</td><td align="right">25.95</td><td align="right">6.82</td></tr>
-    <tr><td rowspan="2">MotionAtlas-4B<br><em>Training</em></td><td>First</td><td align="right"><strong>35.17</strong></td><td align="right"><strong>36.10</strong></td><td align="right"><strong>35.49</strong></td><td align="right"><strong>29.88</strong></td><td align="right"><strong>35.56</strong></td><td align="right"><strong>43.04</strong></td><td align="right"><strong>38.64</strong></td></tr>
-    <tr><td>Full</td><td align="right"><strong>34.73</strong></td><td align="right"><strong>32.71</strong></td><td align="right"><strong>35.32</strong></td><td align="right"><strong>34.35</strong></td><td align="right"><strong>34.44</strong></td><td align="right"><strong>43.04</strong></td><td align="right"><strong>29.55</strong></td></tr>
-  </tbody>
-  <tbody>
-    <tr><th colspan="9" align="left">Judge · Qwen3-14B</th></tr>
-    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
-    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Short</em></td><td>First</td><td align="right">8.10</td><td align="right">7.46</td><td align="right">11.43</td><td align="right">5.41</td><td align="right">6.67</td><td align="right">8.86</td><td align="right">4.55</td></tr>
-    <tr><td>Full</td><td align="right">9.99</td><td align="right">8.64</td><td align="right">12.63</td><td align="right">7.76</td><td align="right">7.78</td><td align="right">16.46</td><td align="right">4.55</td></tr>
-    <tr><td rowspan="2">MotionAtlas-4B<br><em>Training</em></td><td>First</td><td align="right"><strong>25.18</strong></td><td align="right"><strong>24.92</strong></td><td align="right"><strong>24.40</strong></td><td align="right"><strong>24.00</strong></td><td align="right"><strong>22.96</strong></td><td align="right"><strong>33.54</strong></td><td align="right"><strong>34.09</strong></td></tr>
-    <tr><td>Full</td><td align="right"><strong>24.94</strong></td><td align="right"><strong>22.71</strong></td><td align="right"><strong>24.23</strong></td><td align="right"><strong>27.06</strong></td><td align="right"><strong>22.96</strong></td><td align="right"><strong>33.54</strong></td><td align="right"><strong>25.00</strong></td></tr>
-  </tbody>
-</table>
-
-<details>
-<summary>Benchmark and Detailed motion · 16 rows</summary>
-
-<table>
-  <tbody>
-    <tr><th colspan="9" align="left">Judge · Qwen3.8-27B</th></tr>
-    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
-    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Benchmark</em></td><td>First</td><td align="right">21.66</td><td align="right"><strong>21.69</strong></td><td align="right">23.55</td><td align="right">17.18</td><td align="right">19.63</td><td align="right">29.75</td><td align="right"><strong>22.73</strong></td></tr>
-    <tr><td>Full</td><td align="right">21.71</td><td align="right"><strong>20.85</strong></td><td align="right"><strong>25.77</strong></td><td align="right">17.88</td><td align="right">19.26</td><td align="right">25.95</td><td align="right">15.91</td></tr>
-    <tr><td rowspan="2">MotionAtlas-4B<br><em>Benchmark</em></td><td>First</td><td align="right"><strong>22.96</strong></td><td align="right">21.02</td><td align="right"><strong>24.40</strong></td><td align="right"><strong>20.24</strong></td><td align="right"><strong>24.44</strong></td><td align="right"><strong>32.28</strong></td><td align="right">13.64</td></tr>
-    <tr><td>Full</td><td align="right"><strong>22.77</strong></td><td align="right">19.83</td><td align="right">24.74</td><td align="right"><strong>21.18</strong></td><td align="right"><strong>24.81</strong></td><td align="right"><strong>28.48</strong></td><td align="right"><strong>18.18</strong></td></tr>
-    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Detailed motion</em></td><td>First</td><td align="right"><strong>21.08</strong></td><td align="right"><strong>23.05</strong></td><td align="right"><strong>24.74</strong></td><td align="right">15.29</td><td align="right"><strong>17.04</strong></td><td align="right">25.32</td><td align="right">11.36</td></tr>
-    <tr><td>Full</td><td align="right"><strong>23.40</strong></td><td align="right"><strong>25.59</strong></td><td align="right"><strong>24.06</strong></td><td align="right"><strong>21.65</strong></td><td align="right">16.30</td><td align="right"><strong>32.91</strong></td><td align="right"><strong>11.36</strong></td></tr>
-    <tr><td rowspan="2">MotionAtlas-4B<br><em>Detailed motion</em></td><td>First</td><td align="right">17.08</td><td align="right">18.81</td><td align="right">13.48</td><td align="right"><strong>16.24</strong></td><td align="right">15.93</td><td align="right"><strong>26.58</strong></td><td align="right"><strong>22.73</strong></td></tr>
-    <tr><td>Full</td><td align="right">17.80</td><td align="right">17.12</td><td align="right">18.09</td><td align="right">16.00</td><td align="right"><strong>17.41</strong></td><td align="right">27.85</td><td align="right">6.82</td></tr>
-  </tbody>
-  <tbody>
-    <tr><th colspan="9" align="left">Judge · Qwen3-14B</th></tr>
-    <tr><th align="left">Caption model<br>and prompt</th><th>Mode</th><th>Overall</th><th>Spatial</th><th>Parts</th><th>Kinematics</th><th>Interaction</th><th>State</th><th>Camera</th></tr>
-    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Benchmark</em></td><td>First</td><td align="right">12.98</td><td align="right">12.03</td><td align="right">13.48</td><td align="right"><strong>14.59</strong></td><td align="right">8.89</td><td align="right">15.82</td><td align="right"><strong>18.18</strong></td></tr>
-    <tr><td>Full</td><td align="right">12.25</td><td align="right">11.53</td><td align="right">14.85</td><td align="right">10.59</td><td align="right">7.78</td><td align="right">17.09</td><td align="right"><strong>13.64</strong></td></tr>
-    <tr><td rowspan="2">MotionAtlas-4B<br><em>Benchmark</em></td><td>First</td><td align="right"><strong>14.47</strong></td><td align="right"><strong>12.71</strong></td><td align="right"><strong>15.53</strong></td><td align="right">13.65</td><td align="right"><strong>13.70</strong></td><td align="right"><strong>22.78</strong></td><td align="right">6.82</td></tr>
-    <tr><td>Full</td><td align="right"><strong>15.44</strong></td><td align="right"><strong>13.05</strong></td><td align="right"><strong>17.06</strong></td><td align="right"><strong>15.76</strong></td><td align="right"><strong>15.19</strong></td><td align="right"><strong>18.35</strong></td><td align="right"><strong>13.64</strong></td></tr>
-    <tr><td rowspan="2">Qwen3-VL-4B-Instruct<br><em>Detailed motion</em></td><td>First</td><td align="right"><strong>13.31</strong></td><td align="right"><strong>15.76</strong></td><td align="right"><strong>14.33</strong></td><td align="right"><strong>12.24</strong></td><td align="right"><strong>9.26</strong></td><td align="right">12.03</td><td align="right">6.82</td></tr>
-    <tr><td>Full</td><td align="right"><strong>16.55</strong></td><td align="right"><strong>18.31</strong></td><td align="right"><strong>16.04</strong></td><td align="right"><strong>16.00</strong></td><td align="right"><strong>11.48</strong></td><td align="right"><strong>24.05</strong></td><td align="right"><strong>9.09</strong></td></tr>
-    <tr><td rowspan="2">MotionAtlas-4B<br><em>Detailed motion</em></td><td>First</td><td align="right">10.52</td><td align="right">11.53</td><td align="right">7.85</td><td align="right">10.12</td><td align="right"><strong>9.26</strong></td><td align="right"><strong>18.99</strong></td><td align="right"><strong>13.64</strong></td></tr>
-    <tr><td>Full</td><td align="right">11.29</td><td align="right">9.66</td><td align="right">12.29</td><td align="right">11.29</td><td align="right">9.63</td><td align="right">17.72</td><td align="right">6.82</td></tr>
-  </tbody>
-</table>
-
-</details>
-
-## Overview
+---
 
 **TL;DR**: MotionAtlas is a system for **detailed captioning of motion-centric videos**, comprising (1) a human-annotated benchmark for *region-aware* motion understanding, (2) a scalable, high-quality data pipeline, and (3) a family of Video-MLLMs. Given a video and a spatiotemporal mask, MotionAtlas describes the motion *within the target region*, alleviating visual clutter and motion entanglement, and enabling reliable, quantifiable evaluation.
 
 ![](./assets/teaser.png)
 
+![](./assets/data_gains.png)
+
 > **Abstract.** Unlike conventional global motion captioning, we focus on region-aware motion captioning: given a video and a spatiotemporal mask, the model generates precise descriptions of motion within the target region. We first build **MotionAtlas-Bench**, a comprehensive benchmark of 2,073 multiple-choice questions over a curated set of high-quality, motion-centric videos, to evaluate fine-grained motion understanding of the objects in question. We then design a rigorous, scalable data pipeline that leverages self-bootstrap refinement to suppress fine-grained hallucinations, yielding 159K high-quality motion captioning samples (**MotionAtlas-Data**). Finally, a tailored training data composition strategy delivers consistent and substantial gains across diverse baseline Video-MLLMs, including Molmo2 and Qwen3-VL. For instance, MotionAtlas-4B surpasses Qwen3-VL-4B by an average of 5.2 points across general motion benchmarks.
+
+# MotionAtlas-Bench Leaderboard
+
+All scores below are evaluated on the full **2,073 MCQs (107 targets)** under a unified local judge (**Qwen3.8-27B**, thinking disabled, `temperature=0`, unmentioned options counted as misses in the denominator) with 16 sampled frames. Off-the-shelf baselines use the repository's default `--prompt-preset benchmark`; MotionAtlas fine-tuned models use their matched training prompt (`--prompt-preset short --no-frame-labels`). Full 6-aspect breakdowns across all 20 evaluated models and commands live in [`docs/reproduce_bench.md`](docs/reproduce_bench.md).
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left" width="265">Model</th>
+      <th rowspan="2" align="center" width="95">Prompt</th>
+      <th colspan="3" align="center">Single-Frame (First)</th>
+      <th colspan="3" align="center">Full-Sequence (Full)</th>
+    </tr>
+    <tr>
+      <th align="center" width="110">Overall</th>
+      <th align="center" width="66">Parts</th>
+      <th align="center" width="66">Kin.</th>
+      <th align="center" width="110">Overall</th>
+      <th align="center" width="66">Parts</th>
+      <th align="center" width="66">Kin.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td colspan="8" align="left"><i><b>Proprietary Frontier Models</b></i></td></tr>
+    <tr>
+      <td align="left">Gemini&nbsp;Neon&nbsp;(XHigh)</td>
+      <td align="center">Benchmark</td>
+      <td align="center">57.65</td>
+      <td align="center">57.3</td>
+      <td align="center">51.8</td>
+      <td align="center">57.74</td>
+      <td align="center">59.2</td>
+      <td align="center">49.2</td>
+    </tr>
+    <tr>
+      <td align="left">Gemini&nbsp;Helium&nbsp;(XHigh)</td>
+      <td align="center">Benchmark</td>
+      <td align="center">58.32</td>
+      <td align="center">58.5</td>
+      <td align="center">51.5</td>
+      <td align="center">56.25</td>
+      <td align="center">56.7</td>
+      <td align="center">48.5</td>
+    </tr>
+    <tr><td colspan="8" align="left"><i><b>Open-Source Baselines</b></i></td></tr>
+    <tr>
+      <td align="left">Qwen4&#8209;35B&#8209;A3B&nbsp;(Thinking&#8209;High)</td>
+      <td align="center">Benchmark</td>
+      <td align="center">41.49</td>
+      <td align="center">40.8</td>
+      <td align="center">35.3</td>
+      <td align="center">40.47</td>
+      <td align="center">41.1</td>
+      <td align="center">34.8</td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3.8&#8209;27B&nbsp;(Thinking&#8209;Med)</td>
+      <td align="center">Benchmark</td>
+      <td align="center">41.82</td>
+      <td align="center">42.2</td>
+      <td align="center">33.6</td>
+      <td align="center">40.04</td>
+      <td align="center">40.8</td>
+      <td align="center">32.0</td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;235B&#8209;FP8</td>
+      <td align="center">Benchmark</td>
+      <td align="center">33.48</td>
+      <td align="center">36.0</td>
+      <td align="center">29.2</td>
+      <td align="center">31.16</td>
+      <td align="center">31.2</td>
+      <td align="center">28.7</td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;32B</td>
+      <td align="center">Benchmark</td>
+      <td align="center">32.75</td>
+      <td align="center">34.8</td>
+      <td align="center">27.5</td>
+      <td align="center">32.75</td>
+      <td align="center">34.3</td>
+      <td align="center">28.0</td>
+    </tr>
+    <tr><td colspan="8" align="left"><i><b>Paired Base Models &amp; MotionAtlas Fine-Tuned Models</b></i></td></tr>
+    <tr>
+      <td align="left">Molmo2&#8209;4B</td>
+      <td align="center">Benchmark</td>
+      <td align="center">10.90</td>
+      <td align="center">11.6</td>
+      <td align="center">10.6</td>
+      <td align="center">11.34</td>
+      <td align="center">12.8</td>
+      <td align="center">9.4</td>
+    </tr>
+    <tr>
+      <td align="left">&nbsp;&nbsp;<b>+&nbsp;MotionAtlas&nbsp;(Ours)</b></td>
+      <td align="center">Training</td>
+      <td align="center"><b>30.78</b>&nbsp;<sub>+19.9</sub></td>
+      <td align="center"><b>31.4</b></td>
+      <td align="center"><b>28.9</b></td>
+      <td align="center"><b>29.04</b>&nbsp;<sub>+17.7</sub></td>
+      <td align="center"><b>28.8</b></td>
+      <td align="center"><b>27.8</b></td>
+    </tr>
+    <tr>
+      <td align="left">Molmo2&#8209;8B</td>
+      <td align="center">Benchmark</td>
+      <td align="center">12.49</td>
+      <td align="center">15.5</td>
+      <td align="center">9.4</td>
+      <td align="center">13.17</td>
+      <td align="center">13.7</td>
+      <td align="center">10.1</td>
+    </tr>
+    <tr>
+      <td align="left">&nbsp;&nbsp;<b>+&nbsp;MotionAtlas&nbsp;(Ours)</b></td>
+      <td align="center">Training</td>
+      <td align="center"><b>31.31</b>&nbsp;<sub>+18.8</sub></td>
+      <td align="center"><b>30.7</b></td>
+      <td align="center"><b>30.6</b></td>
+      <td align="center"><b>31.07</b>&nbsp;<sub>+17.9</sub></td>
+      <td align="center"><b>29.0</b></td>
+      <td align="center"><b>29.2</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;4B</td>
+      <td align="center">Benchmark</td>
+      <td align="center">21.66</td>
+      <td align="center">23.5</td>
+      <td align="center">17.2</td>
+      <td align="center">21.71</td>
+      <td align="center">25.8</td>
+      <td align="center">17.9</td>
+    </tr>
+    <tr>
+      <td align="left">&nbsp;&nbsp;<b>+&nbsp;MotionAtlas&#8209;4B&nbsp;(Ours)</b></td>
+      <td align="center">Training</td>
+      <td align="center"><b>35.17</b>&nbsp;<sub>+13.5</sub></td>
+      <td align="center"><b>35.5</b></td>
+      <td align="center"><b>29.9</b></td>
+      <td align="center"><b>34.73</b>&nbsp;<sub>+13.0</sub></td>
+      <td align="center"><b>35.3</b></td>
+      <td align="center"><b>34.4</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;8B</td>
+      <td align="center">Benchmark</td>
+      <td align="center">27.01</td>
+      <td align="center">28.8</td>
+      <td align="center">21.2</td>
+      <td align="center">24.65</td>
+      <td align="center">27.1</td>
+      <td align="center">23.3</td>
+    </tr>
+    <tr>
+      <td align="left">&nbsp;&nbsp;<b>+&nbsp;MotionAtlas&#8209;8B&nbsp;(Ours)</b></td>
+      <td align="center">Training</td>
+      <td align="center"><b>36.76</b>&nbsp;<sub>+9.8</sub></td>
+      <td align="center"><b>37.7</b></td>
+      <td align="center"><b>36.5</b></td>
+      <td align="center"><b>35.36</b>&nbsp;<sub>+10.7</sub></td>
+      <td align="center"><b>37.0</b></td>
+      <td align="center"><b>32.5</b></td>
+    </tr>
+  </tbody>
+</table>
+
+Values are accuracy (%) on 2,073 MCQs; subscripts on `+ MotionAtlas` rows show gains over the paired base model.
+
+### Key Findings
+
+- **Region-level motion SFT transfers across model families and scales.** Fine-tuning adds 10 to 20 points on both Molmo2 and Qwen3-VL; the 4B and 8B fine-tuned models surpass un-tuned 32B and 235B baselines under both grounding settings.
+- **Explicit reasoning helps, yet the benchmark remains far from saturated.** Enabling thinking brings 9 to 17 point gains on Qwen3.8-27B and Qwen4-35B-A3B, while frontier Gemini models still score below 60% at 16 frames.
+- **More frames do not benefit every model equally.** Moving from 16 to 32 frames causes several non-thinking open-source models to plateau or drop, whereas thinking models, frontier Gemini models, and MotionAtlas-8B continue to improve.
+- **Prompt sensitivity runs in opposite directions, while rankings stay stable.** Off-the-shelf baselines lose 2 to 17 points under the short prompt, whereas MotionAtlas-4B overfits to the single user prompt used during fine-tuning and should be evaluated with `--prompt-preset short --no-frame-labels`. Across 16 off-the-shelf baselines, Benchmark and Detailed prompts yield nearly identical rankings (Spearman 0.97 on First, 0.99 on Full).
+
+### Additional Benchmark Studies
+
+<details>
+<summary><b>8 / 16 / 32-Frame Temporal Scaling (10 models)</b></summary>
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left" width="290">Model</th>
+      <th colspan="3" align="center">Single-Frame (First)</th>
+      <th colspan="3" align="center">Full-Sequence (Full)</th>
+    </tr>
+    <tr>
+      <th align="center" width="84">8f</th>
+      <th align="center" width="84">16f</th>
+      <th align="center" width="84">32f</th>
+      <th align="center" width="84">8f</th>
+      <th align="center" width="84">16f</th>
+      <th align="center" width="84">32f</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td colspan="7" align="left"><i><b>Non-Thinking Open-Source Models</b></i></td></tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;8B</td>
+      <td align="center">24.65</td>
+      <td align="center"><b>27.01</b></td>
+      <td align="center">25.86</td>
+      <td align="center">24.02</td>
+      <td align="center"><b>24.65</b></td>
+      <td align="center">24.55</td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;32B&nbsp;(fixed&nbsp;visual&nbsp;budget)</td>
+      <td align="center">32.03</td>
+      <td align="center"><b>32.75</b></td>
+      <td align="center">31.11</td>
+      <td align="center">30.78</td>
+      <td align="center"><b>32.75</b></td>
+      <td align="center">31.45</td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;235B&#8209;FP8</td>
+      <td align="center">33.14</td>
+      <td align="center"><b>33.48</b></td>
+      <td align="center">33.14</td>
+      <td align="center">30.54</td>
+      <td align="center">31.16</td>
+      <td align="center"><b>31.50</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3.8&#8209;27B&nbsp;(Non&#8209;Thinking)</td>
+      <td align="center">31.45</td>
+      <td align="center"><b>32.66</b></td>
+      <td align="center">31.31</td>
+      <td align="center">30.49</td>
+      <td align="center"><b>30.73</b></td>
+      <td align="center">29.67</td>
+    </tr>
+    <tr>
+      <td align="left">Qwen4&#8209;35B&#8209;A3B&nbsp;(Non&#8209;Thinking)</td>
+      <td align="center">23.25</td>
+      <td align="center">24.12</td>
+      <td align="center"><b>26.10</b></td>
+      <td align="center">23.97</td>
+      <td align="center">25.81</td>
+      <td align="center"><b>26.92</b></td>
+    </tr>
+    <tr><td colspan="7" align="left"><i><b>Thinking &amp; Frontier Models</b></i></td></tr>
+    <tr>
+      <td align="left">Qwen3.8&#8209;27B&nbsp;(Thinking&#8209;Med)</td>
+      <td align="center">38.74</td>
+      <td align="center">41.82</td>
+      <td align="center"><b>43.75</b></td>
+      <td align="center">35.70</td>
+      <td align="center">40.04</td>
+      <td align="center"><b>42.88</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen4&#8209;35B&#8209;A3B&nbsp;(Thinking&#8209;High)</td>
+      <td align="center">37.63</td>
+      <td align="center">41.49</td>
+      <td align="center"><b>42.55</b></td>
+      <td align="center">37.19</td>
+      <td align="center">40.47</td>
+      <td align="center"><b>42.45</b></td>
+    </tr>
+    <tr>
+      <td align="left">Gemini&nbsp;Helium&nbsp;(XHigh)</td>
+      <td align="center">50.99</td>
+      <td align="center">58.32</td>
+      <td align="center"><b>61.41</b></td>
+      <td align="center">50.36</td>
+      <td align="center">56.25</td>
+      <td align="center"><b>59.00</b></td>
+    </tr>
+    <tr>
+      <td align="left">Gemini&nbsp;Neon&nbsp;(XHigh)</td>
+      <td align="center">53.64</td>
+      <td align="center">57.65</td>
+      <td align="center"><b>59.96</b></td>
+      <td align="center">52.10</td>
+      <td align="center">57.74</td>
+      <td align="center"><b>61.07</b></td>
+    </tr>
+    <tr><td colspan="7" align="left"><i><b>MotionAtlas Fine-Tuned</b></i></td></tr>
+    <tr>
+      <td align="left"><b>MotionAtlas&#8209;8B&nbsp;(Ours)</b></td>
+      <td align="center">33.43</td>
+      <td align="center">36.76</td>
+      <td align="center"><b>36.95</b></td>
+      <td align="center">30.78</td>
+      <td align="center">35.36</td>
+      <td align="center"><b>36.03</b></td>
+    </tr>
+  </tbody>
+</table>
+
+Bold marks the highest accuracy across frame counts per row under each grounding setting.
+
+</details>
+
+<details>
+<summary><b>Prompt Sensitivity &amp; Cross-Prompt Rank Correlation (16 frames)</b></summary>
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left" width="265">Model</th>
+      <th colspan="3" align="center">Single-Frame (First)</th>
+      <th colspan="3" align="center">Full-Sequence (Full)</th>
+    </tr>
+    <tr>
+      <th align="center" width="92">Short/Train</th>
+      <th align="center" width="92">Benchmark</th>
+      <th align="center" width="82">Detailed</th>
+      <th align="center" width="92">Short/Train</th>
+      <th align="center" width="92">Benchmark</th>
+      <th align="center" width="82">Detailed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td colspan="7" align="left"><i><b>Off-the-Shelf Baselines</b></i></td></tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;4B</td>
+      <td align="center">12.20</td>
+      <td align="center"><b>21.66</b></td>
+      <td align="center">21.08</td>
+      <td align="center">15.39</td>
+      <td align="center">21.71</td>
+      <td align="center"><b>23.40</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3&#8209;VL&#8209;8B</td>
+      <td align="center">15.63</td>
+      <td align="center"><b>27.01</b></td>
+      <td align="center">23.93</td>
+      <td align="center">16.35</td>
+      <td align="center">24.65</td>
+      <td align="center"><b>25.81</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3.6&#8209;35B&#8209;A3B&nbsp;(Non&#8209;Thinking)</td>
+      <td align="center">11.48</td>
+      <td align="center"><b>22.24</b></td>
+      <td align="center">21.51</td>
+      <td align="center">16.16</td>
+      <td align="center">18.33</td>
+      <td align="center"><b>22.38</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen3.8&#8209;27B&nbsp;(Non&#8209;Thinking)</td>
+      <td align="center">15.63</td>
+      <td align="center"><b>32.66</b></td>
+      <td align="center">28.65</td>
+      <td align="center">17.90</td>
+      <td align="center">30.73</td>
+      <td align="center"><b>30.92</b></td>
+    </tr>
+    <tr>
+      <td align="left">Qwen4&#8209;35B&#8209;A3B&nbsp;(Non&#8209;Thinking)</td>
+      <td align="center">13.22</td>
+      <td align="center">24.12</td>
+      <td align="center"><b>27.11</b></td>
+      <td align="center">15.87</td>
+      <td align="center">25.81</td>
+      <td align="center"><b>26.10</b></td>
+    </tr>
+    <tr>
+      <td align="left">Molmo2&#8209;4B</td>
+      <td align="center">2.65</td>
+      <td align="center">10.90</td>
+      <td align="center"><b>15.87</b></td>
+      <td align="center">2.46</td>
+      <td align="center">11.34</td>
+      <td align="center"><b>14.38</b></td>
+    </tr>
+    <tr>
+      <td align="left">Molmo2&#8209;8B</td>
+      <td align="center">2.75</td>
+      <td align="center">12.49</td>
+      <td align="center"><b>16.69</b></td>
+      <td align="center">3.14</td>
+      <td align="center">13.17</td>
+      <td align="center"><b>20.65</b></td>
+    </tr>
+    <tr><td colspan="7" align="left"><i><b>MotionAtlas Fine-Tuned</b></i></td></tr>
+    <tr>
+      <td align="left"><b>MotionAtlas&#8209;4B&nbsp;(Ours)</b></td>
+      <td align="center"><b>35.17</b></td>
+      <td align="center">22.96</td>
+      <td align="center">17.08</td>
+      <td align="center"><b>34.73</b></td>
+      <td align="center">22.77</td>
+      <td align="center">17.80</td>
+    </tr>
+  </tbody>
+</table>
+
+Across all 16 off-the-shelf baselines, Benchmark and Detailed prompts yield Spearman rank correlations of 0.97 (First) and 0.99 (Full). On the 6 core open-source base models (Qwen3-VL and Molmo2), Full ranking is identical (1.00) and First swaps only Qwen3-VL-32B and 235B (0.94).
+
+</details>
+
+## Resources
+
+| Resource | Link | Description |
+| --- | --- | --- |
+| **MotionAtlas-Bench** | [🤗 maxLWSv2/motionatlas-bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench) | 2,073 region-level motion MCQs over 107 targets for evaluation. |
+| **MotionAtlas-Data** | [🤗 maxLWSv2/motionatlas-data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data) | Region-level motion captioning data for training. |
+| **MotionAtlas-4B** | [🤗 maxLWSv2/MotionAtlas-4B](https://huggingface.co/maxLWSv2/MotionAtlas-4B) | Video-MLLM fine-tuned with MotionAtlas-Data. |
+| **Reproduction Guide** | [`docs/reproduce_bench.md`](docs/reproduce_bench.md) | Commands for `MotionAtlas-4B`, multi-scale baselines, 8/16/32f scaling, and local `Qwen3.8-27B` judging. |
+
+# Evaluation Quick Start
+
+MotionAtlas-Bench evaluation code lives under `evaluation/motionatlas_bench`. It implements the **caption-to-judge** protocol used by the benchmark: a Video-MLLM first generates a target-object motion caption from highlighted video frames, then a text judge answers each MCQ given only that caption. The judge classifies every answer as `correct` / `wrong` / `miss`, from which we report **Accuracy**, **Recall** (tendency to describe the target motion rather than answer "not mentioned"), and **Precision** (correctness when the motion is explicitly mentioned), plus a `weighted_score`.
+
+The benchmark provides two increasingly difficult **grounding settings**:
+
+- **`first_mask`** (Single-Frame Grounding): the target mask is shown **only at its first visible frame** (inserted chronologically if absent from the uniform sample, or replaced in-budget via `--first-mask-within-frame-budget`), so the model must track the entity through the clip.
+- **`overlay_all`** (Full-Sequence Grounding): per-frame masks are overlaid on **every sampled frame with a non-empty target mask** (unmarked sampled frames are passed unmodified), reducing tracking ambiguity to measure intrinsic motion captioning capacity.
+
+> [!NOTE]
+> Off-the-shelf models use the default `--prompt-preset benchmark`; `MotionAtlas-4B` uses its training prompt (`--prompt-preset short --no-frame-labels`). See [`docs/reproduce_bench.md`](docs/reproduce_bench.md) for full reproduction commands.
+
+## 1. Environment
+
+Install dependencies from the provided `pyproject.toml` with `uv`:
+
+```bash
+uv sync
+```
+
+If you also serve the Qwen3-VL caption model with the provided vLLM script, install the optional serving group. The CUDA 12.9 PyTorch and vLLM wheel sources are pinned in `pyproject.toml`:
+
+```bash
+uv sync --group serve
+```
+
+The base environment covers the MotionAtlas-Bench runner, mask rendering, Gemini judging, and the `hf` download CLI used below. The `serve` group adds `vllm` for Step 3.
+
+## 2. Download MotionAtlas-Bench
+
+MotionAtlas-Bench is gated; accept the terms on the [dataset page](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench), then log in and download:
+
+```bash
+uv run hf auth login
+uv run hf download maxLWSv2/motionatlas-bench --repo-type dataset --local-dir ../motionatlas-bench-v1
+```
+
+If you only want to **re-judge published model captions with Qwen3.8-27B** (no video media or VLM serving required), download only the MCQs, aspect labels, and `model_captions/`:
+
+```bash
+uv run hf download maxLWSv2/motionatlas-bench --repo-type dataset \
+  --include "mcqs.jsonl" "aspect_labels.csv" "model_captions/*" \
+  --local-dir ../motionatlas-bench-v1
+
+# Serve Qwen3.8-27B judge on :8001 (see docs/reproduce_bench.md), then re-judge any table:
+uv run python scripts/judge_published_captions.py \
+  --data-root ../motionatlas-bench-v1 \
+  --output outputs/rejudge_table5 \
+  --table table5 \
+  --judge-base-url http://127.0.0.1:8001/v1 \
+  --judge-model qwen3.8-27b-judge
+```
+
+The release contains `mcqs.jsonl` (one MCQ per line), the `videos/` media referenced by `video_path` (either `.mp4` files or directories of ordered image frames), and dataset bookkeeping (`manifest.json`, `checksums.sha256`).
+
+## 3. Serve the Caption Model
+
+Start a Qwen3-VL vLLM server. On an 8-GPU node, Qwen3-VL-4B is best served as eight data-parallel replicas behind a single OpenAI-compatible endpoint:
+
+```bash
+MODEL_PROFILE=qwen4b \
+MODEL_PATH=Qwen/Qwen3-VL-4B-Instruct \
+MODEL_NAME=qwen3-vl-4b \
+TP_SIZE=1 \
+DP_SIZE=8 \
+DP_BACKEND=mp \
+MAX_NUM_SEQS=8 \
+PORT=8000 \
+uv run bash scripts/serve_qwen3vl_vllm.sh
+```
+
+To evaluate our released fine-tuned model (`maxLWSv2/MotionAtlas-4B`), serve with `MODEL_PROFILE=motionatlas4b` and pass `--prompt-preset short --no-frame-labels` to `run_eval`. Full per-scale commands and local judge setup live in [`docs/reproduce_bench.md`](docs/reproduce_bench.md).
+
+## 4. Run MotionAtlas-Bench
+
+Using the unified local **Qwen3.8-27B** judge (`MODEL_PROFILE=qwen38_judge`, see [`docs/reproduce_bench.md`](docs/reproduce_bench.md)):
+
+```bash
+uv run python -m evaluation.motionatlas_bench.run_eval \
+  --data-root ../motionatlas-bench-v1 \
+  --output outputs/qwen3vl4b_first_mask_16_qwen38judge \
+  --setting first_mask \
+  --num-frames 16 \
+  --prompt-preset benchmark \
+  --caption-model qwen3-vl-4b \
+  --caption-base-url http://127.0.0.1:8000/v1 \
+  --caption-api-key EMPTY \
+  --caption-workers 32 \
+  --judge-provider openai-compatible \
+  --judge-model qwen3.8-27b-judge \
+  --judge-base-url http://127.0.0.1:8001/v1 \
+  --judge-api-key EMPTY \
+  --judge-disable-thinking \
+  --judge-workers 32
+```
+
+This writes `captions.jsonl`, `judge_predictions.jsonl`, `metrics.json`, and `run_config.json` under the output directory. Use `--setting overlay_all` for Full-Sequence grounding. To use the Gemini API judge instead, switch to `--judge-provider gemini --judge-model gemini-2.5-pro` with `GEMINI_API_KEY` set.
+
+The reported metrics span six motion aspects — **Spatial**, **Parts**, **Kinematics**, **Interaction**, **State**, and **Camera**.
+
+<p align="center">
+  <img src="./assets/aspect_distribution.png" width="55%" alt="MotionAtlas-Bench aspect distribution" />
+</p>
 
 # Data Pipeline
 
 Our scalable pipeline turns raw motion-centric videos into high-quality, region-level motion captions through four stages: **(1)** spatiotemporal focal cropping of the referred region, **(2)** region-and-global captioning per event, **(3)** *self-bootstrap* refinement that iteratively poses and judges fine-grained claims to suppress hallucinations, and **(4)** summarization into grounded, per-event region motion captions. This yields the 159K samples in **MotionAtlas-Data**.
 
 ![](./assets/data_pipeline.png)
-
-## Updates
-
-- **Evaluation update** · [4B results across caption prompts and three judges](#motionatlas-bench-4b-re-evaluation)
-- **2026.06.30**: 🤗 Released the [MotionAtlas collection](https://huggingface.co/collections/maxLWSv2/motionatlas-6a3c4bb7c242d1946dc7fa41) on HuggingFace — [MotionAtlas-Bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench), [MotionAtlas-Data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data), and the [MotionAtlas-4B](https://huggingface.co/maxLWSv2/MotionAtlas-4B) model. Added MotionAtlas-Bench evaluation code under `evaluation/motionatlas_bench`.
-- **2026.06.21**: Repository initialized.
-
-## Resources
-
-| Resource | Link | Description |
-| --- | --- | --- |
-| **MotionAtlas-Bench** | [🤗 maxLWSv2/motionatlas-bench](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench) | 2,073 region-level motion MCQs for 107 targets across 103 media items. |
-| **MotionAtlas-Data** | [🤗 maxLWSv2/motionatlas-data](https://huggingface.co/datasets/maxLWSv2/motionatlas-data) | 159K high-quality region-level motion captioning samples for training. |
-| **MotionAtlas-4B** | [🤗 maxLWSv2/MotionAtlas-4B](https://huggingface.co/maxLWSv2/MotionAtlas-4B) | Video-MLLM fine-tuned with MotionAtlas-Data. |
 
 # Demos
 
@@ -199,100 +596,6 @@ Examples from **MotionAtlas-Data**. Given a user-specified region (highlighted i
     </td>
   </tr>
 </table>
-
-# Evaluation Quick Start
-
-MotionAtlas-Bench evaluation code lives under `evaluation/motionatlas_bench`. It implements the **caption-to-judge** protocol used by the benchmark: a Video-MLLM first generates a target-object motion caption from highlighted video frames, then a text judge answers each MCQ given only that caption. The judge classifies every answer as `correct` / `wrong` / `miss`, from which we report **Accuracy**, **Recall** (tendency to describe the target motion rather than answer "not mentioned"), and **Precision** (correctness when the motion is explicitly mentioned), plus a `weighted_score`.
-
-The benchmark supports two grounding settings.
-
-- **`first_mask`** (First) provides the target location on one frame.
-- **`overlay_all`** (Full) provides the target location on every sampled frame with an annotation.
-
-## 1. Environment
-
-Install dependencies from the provided `pyproject.toml` with `uv`:
-
-```bash
-uv sync
-```
-
-If you also serve the Qwen3-VL caption model with the provided vLLM script, install the optional serving group. The CUDA 12.9 PyTorch and vLLM wheel sources are pinned in `pyproject.toml`:
-
-```bash
-uv sync --group serve
-```
-
-The base environment covers the MotionAtlas-Bench runner, mask rendering, Gemini judging, and the `hf` download CLI used below. The `serve` group adds `vllm` for Step 3.
-
-## 2. Download MotionAtlas-Bench
-
-MotionAtlas-Bench is gated; accept the terms on the [dataset page](https://huggingface.co/datasets/maxLWSv2/motionatlas-bench), then log in and download:
-
-```bash
-uv run hf auth login
-uv run hf download maxLWSv2/motionatlas-bench --repo-type dataset --local-dir ../motionatlas-bench-v1
-```
-
-The release contains `mcqs.jsonl` (one MCQ per line), the `videos/` media referenced by `video_path` (either `.mp4` files or directories of ordered image frames), and dataset bookkeeping (`manifest.json`, `checksums.sha256`).
-
-## 3. Serve the Caption Model
-
-Start a Qwen3-VL vLLM server. On an 8-GPU node, Qwen3-VL-4B is best served as eight data-parallel replicas behind a single OpenAI-compatible endpoint:
-
-```bash
-MODEL_PROFILE=qwen4b \
-MODEL_PATH=Qwen/Qwen3-VL-4B-Instruct \
-MODEL_NAME=qwen3-vl-4b \
-TP_SIZE=1 \
-DP_SIZE=8 \
-DP_BACKEND=mp \
-MAX_NUM_SEQS=8 \
-PORT=8000 \
-uv run bash scripts/serve_qwen3vl_vllm.sh
-```
-
-To evaluate our released model instead, point `MODEL_PATH` at [`maxLWSv2/MotionAtlas-4B`](https://huggingface.co/maxLWSv2/MotionAtlas-4B). The serve script defaults to `DP_SIZE=1` for portability; set `DP_SIZE=8` on 8-GPU nodes to expose one vLLM replica per GPU. Reduce `DP_SIZE` and `MAX_NUM_SEQS` if GPU memory is tight.
-
-## 4. Run MotionAtlas-Bench
-
-```bash
-export GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-
-uv run python -m evaluation.motionatlas_bench.run_eval \
-  --data-root ../motionatlas-bench-v1 \
-  --output outputs/qwen3vl4b_first_mask_16_gemini25pro \
-  --setting first_mask \
-  --num-frames 16 \
-  --caption-model qwen3-vl-4b \
-  --caption-base-url http://127.0.0.1:8000/v1 \
-  --caption-api-key EMPTY \
-  --caption-workers 32 \
-  --judge-provider gemini \
-  --judge-model gemini-2.5-pro \
-  --judge-workers 8
-```
-
-This writes `captions.jsonl`, `judge_predictions.jsonl`, `metrics.json`, and `run_config.json` under the output directory. Use `--setting overlay_all` for the all-mask (Full-Sequence) setting. The prompt labels images as `Frame 1:`, `Frame 2:`, and so on, matching the model input sequence; original zero-based public media frame indices are kept only in `render_metadata`. Reduce `--caption-workers` if GPU memory is tight.
-
-To use a **local OpenAI-compatible text judge** instead of Gemini, serve it with vLLM and switch the judge provider:
-
-```bash
-uv run python -m evaluation.motionatlas_bench.run_eval \
-  --data-root ../motionatlas-bench-v1 \
-  --output outputs/qwen3vl4b_first_mask_16_qwen_judge \
-  --setting first_mask \
-  --num-frames 16 \
-  --caption-model qwen3-vl-4b \
-  --caption-base-url http://127.0.0.1:8000/v1 \
-  --caption-api-key EMPTY \
-  --caption-workers 16 \
-  --judge-provider openai-compatible \
-  --judge-model qwen3.6-27b \
-  --judge-base-url http://127.0.0.1:8001/v1 \
-  --judge-api-key EMPTY \
-  --judge-workers 16
-```
 
 # Training
 

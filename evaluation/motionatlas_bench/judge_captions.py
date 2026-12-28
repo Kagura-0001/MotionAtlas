@@ -15,7 +15,7 @@ except ImportError:  # pragma: no cover
 from .data import load_mcqs
 from .io_utils import append_jsonl, dump_json, read_jsonl, reset_jsonl, utc_now
 from .prompt import is_correct, letter_for_index, parse_answer_letter
-from .score import compute_judge_metrics
+from .score import compute_judge_metrics, format_metrics_summary, load_aspect_labels
 
 MISS_OPTION_ROLES = {"neg_not_shown", "neg_shown_no_value"}
 
@@ -156,12 +156,21 @@ class GeminiOfficialJudgeClient:
 
 
 class OpenAICompatibleJudgeClient:
-    def __init__(self, model: str, base_url: str, api_key: str, timeout: float, max_retries: int):
+    def __init__(
+        self,
+        model: str,
+        base_url: str,
+        api_key: str,
+        timeout: float,
+        max_retries: int,
+        disable_thinking: bool = False,
+    ):
         if not base_url:
             raise RuntimeError("--judge-base-url is required for --judge-provider openai-compatible")
         from .clients.openai_compatible import OpenAICompatibleClient
 
         self.model = model
+        self.disable_thinking = bool(disable_thinking)
         self.client = OpenAICompatibleClient(
             model=model,
             base_url=base_url,
@@ -177,11 +186,13 @@ class OpenAICompatibleJudgeClient:
         temperature: float,
         top_p: float,
     ) -> str:
+        extra_body = {"chat_template_kwargs": {"enable_thinking": False}} if self.disable_thinking else None
         return self.client.chat(
             prompt=prompt,
             max_tokens=max_tokens,
             temperature=temperature,
             top_p=top_p,
+            extra_body=extra_body,
         )
 
 
@@ -199,6 +210,7 @@ def create_judge_client(args: argparse.Namespace) -> TextJudgeClient:
             api_key=args.judge_api_key,
             timeout=args.judge_timeout,
             max_retries=args.judge_max_retries,
+            disable_thinking=bool(getattr(args, "judge_disable_thinking", False)),
         )
     raise ValueError(f"unsupported judge provider: {args.judge_provider}")
 
@@ -242,7 +254,7 @@ def option_roles(options: list[Any]) -> list[str]:
 
 def classify_judge_answer(record: dict[str, Any], judge_index: Optional[int], correct: bool) -> str:
     if judge_index is None:
-        return "wrong"
+        return "error"
     if correct:
         return "correct"
 
@@ -382,7 +394,9 @@ def run_caption_judging(args: argparse.Namespace) -> tuple[list[dict[str, Any]],
             new_results.append(result)
 
     final_results = existing + new_results
-    metrics = compute_judge_metrics(final_results)
+    aspect_path = getattr(args, "aspect_labels", None)
+    aspect_map = load_aspect_labels(aspect_path) if aspect_path and Path(aspect_path).is_file() else None
+    metrics = compute_judge_metrics(final_results, aspect_labels=aspect_map)
     metrics.update(
         {
             "num_existing_predictions": len(existing),
@@ -390,6 +404,7 @@ def run_caption_judging(args: argparse.Namespace) -> tuple[list[dict[str, Any]],
             "judge_provider": args.judge_provider,
             "judge_model": args.judge_model,
             "captions_path": str(args.captions_path),
+            "aspect_labels_path": str(aspect_path) if aspect_map else None,
             "generated_at": utc_now(),
         }
     )
@@ -401,6 +416,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Judge MotionAtlas-Bench MCQs from generated motion captions.")
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--mcqs", type=Path, default=None)
+    parser.add_argument("--aspect-labels", type=Path, default=None, help="Optional aspect_labels.csv for per-aspect scoring")
     parser.add_argument("--captions", dest="captions_path", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--setting", choices=["first_mask", "overlay_all"], default="first_mask")
@@ -414,6 +430,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--judge-max-tokens", type=int, default=256)
     parser.add_argument("--judge-temperature", type=float, default=0.0)
     parser.add_argument("--judge-top-p", type=float, default=1.0)
+    parser.add_argument(
+        "--judge-disable-thinking",
+        action="store_true",
+        help="Send chat_template_kwargs={'enable_thinking': False} for OpenAI-compatible local reasoning judges.",
+    )
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--limit-samples", type=int, default=0)
     parser.add_argument("--resume", action="store_true")
@@ -422,6 +443,14 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     args.data_root = args.data_root.resolve()
     args.mcqs = (args.mcqs or args.data_root / "mcqs.jsonl").resolve()
+    default_aspect = args.data_root / "aspect_labels.csv"
+    alt_aspect = args.data_root / "annotations" / "aspect_labels.csv"
+    if args.aspect_labels is not None:
+        args.aspect_labels = args.aspect_labels.resolve()
+    elif default_aspect.is_file():
+        args.aspect_labels = default_aspect.resolve()
+    elif alt_aspect.is_file():
+        args.aspect_labels = alt_aspect.resolve()
     args.captions_path = args.captions_path.resolve()
     args.output = args.output.resolve()
     args.judge_predictions_path = args.output / "judge_predictions.jsonl"
@@ -436,11 +465,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     _, metrics = run_caption_judging(args)
-    print(
-        f"wrote judge results to {args.judge_predictions_path}; "
-        f"weighted_score={metrics['weighted_score']:.4f}, "
-        f"accuracy={metrics['accuracy']:.4f} ({metrics['correct']}/{metrics['total']})"
-    )
+    print(f"wrote judge results to {args.judge_predictions_path}; {format_metrics_summary(metrics)}")
 
 
 if __name__ == "__main__":

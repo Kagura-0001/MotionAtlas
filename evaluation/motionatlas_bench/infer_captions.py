@@ -18,23 +18,67 @@ if TYPE_CHECKING:
     from .clients.openai_compatible import OpenAICompatibleClient
 
 QWEN_DEFAULT_MAX_PIXELS = 224 * 32 * 32
+PROMPT_PRESETS = ("benchmark", "short", "detailed")
+SHORT_PROMPT = "Describe the highlighted object in detail."
+DETAILED_GROUNDING = {
+    "first_mask": (
+        "Find the one frame with a green outline. It may appear partway through the sequence. "
+        "Identify the outlined target there, then trace that same target backward and forward "
+        "using its appearance and position. Only describe it where identifiable."
+    ),
+    "overlay_all": (
+        "Green outlines mark the same target wherever a mask is available. "
+        "Follow that target across the sequence. In unmarked frames, continue tracking "
+        "only if its identity is clear. A missing outline alone does not mean it has left the scene."
+    ),
+}
 
 
-def build_caption_prompt(setting: str) -> str:
+def resolve_frame_labels(prompt_preset: str, frame_labels: Optional[bool] = None) -> bool:
+    if frame_labels is not None:
+        return bool(frame_labels)
+    return prompt_preset != "short"
+
+
+def build_caption_prompt(setting: str, prompt_preset: str = "benchmark") -> str:
+    if setting not in {"first_mask", "overlay_all"}:
+        raise ValueError(f"unsupported setting: {setting}")
+
+    if prompt_preset == "short":
+        return SHORT_PROMPT
+
+    if prompt_preset == "detailed":
+        return (
+            "The numbered frames are chronological samples from a video. "
+            f"{DETAILED_GROUNDING[setting]} The outline is an annotation.\n"
+            "Write one factual motion caption in English. Briefly identify the target, its initial "
+            "position, orientation and pose. Describe successive phases in chronological order, "
+            "using a short paragraph for each distinct action. For each change, specify what moves, "
+            "from where to where, and how the movement ends. Include visible changes in direction, "
+            "speed, rotation, pauses and repetitions. Use screen left/right for image positions. "
+            "For people, describe coordinated movements of the head, torso, arms, hands, legs and "
+            "feet when visible, using the person's own left/right only when clear. For objects, "
+            "describe moving parts and changes of shape or orientation. Explain visible contacts, "
+            "releases and changes in support or relative position. End with the final visible state.\n"
+            "Focus on the target and its direct interactions. Omit unsupported details, intentions "
+            "and imagined actions between frames. Avoid repeating unchanged details. Output only the caption."
+        )
+
+    if prompt_preset != "benchmark":
+        raise ValueError(f"unsupported prompt preset: {prompt_preset}")
+
     if setting == "first_mask":
         grounding = (
             "One frame contains a green contour highlighting the target object. "
             "Use it to identify the target object, then describe that same object "
             "throughout the full video."
         )
-    elif setting == "overlay_all":
+    else:
         grounding = (
             "Some frames contain green contours highlighting the target object. "
             "Use the highlighted frames to identify the target object, then describe "
             "that same object throughout the full video."
         )
-    else:
-        raise ValueError(f"unsupported setting: {setting}")
 
     return (
         "You are given sampled video frames in chronological order. "
@@ -66,6 +110,8 @@ def build_caption_record(
     args: argparse.Namespace,
     error: str = "",
 ) -> dict[str, Any]:
+    prompt_preset = getattr(args, "prompt_preset", "benchmark")
+    use_frame_labels = resolve_frame_labels(prompt_preset, getattr(args, "frame_labels", None))
     return {
         "sample_id": int(sample_record["sample_id"]),
         "video_path": sample_record["video_path"],
@@ -74,6 +120,8 @@ def build_caption_record(
         "setting": args.setting,
         "num_frames": int(args.num_frames),
         "caption_model": args.caption_model,
+        "prompt_preset": prompt_preset,
+        "frame_labels": use_frame_labels,
         "pred_caption": pred_caption,
         "error": error,
         "prompt": prompt,
@@ -101,7 +149,9 @@ def run_caption_sample(
         return None
 
     sample_record = representative_record(records)
-    prompt = build_caption_prompt(args.setting)
+    prompt_preset = getattr(args, "prompt_preset", "benchmark")
+    use_frame_labels = resolve_frame_labels(prompt_preset, getattr(args, "frame_labels", None))
+    prompt = build_caption_prompt(args.setting, prompt_preset=prompt_preset)
 
     if sample_id not in masks_by_sample:
         return build_caption_record(
@@ -150,6 +200,7 @@ def run_caption_sample(
             image_detail=args.image_detail,
             image_format=args.image_format,
             mm_processor_kwargs=build_mm_processor_kwargs(args),
+            frame_labels=use_frame_labels,
         )
         return build_caption_record(sample_record, caption, rendered.metadata, prompt, args)
     except Exception as exc:
@@ -223,6 +274,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--target-masks", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--setting", choices=["first_mask", "overlay_all"], default="first_mask")
+    parser.add_argument(
+        "--prompt-preset",
+        choices=list(PROMPT_PRESETS),
+        default="benchmark",
+        help="Prompt template: 'benchmark' (default for off-the-shelf baselines), 'short' (training prompt for MotionAtlas-4B), or 'detailed'.",
+    )
+    parser.add_argument(
+        "--frame-labels",
+        dest="frame_labels",
+        action="store_true",
+        default=None,
+        help="Force inserting 'Frame 1:', 'Frame 2:', ... text labels before each image.",
+    )
+    parser.add_argument(
+        "--no-frame-labels",
+        dest="frame_labels",
+        action="store_false",
+        help="Omit 'Frame 1:' text labels between images (default automatically enabled for --prompt-preset short).",
+    )
     parser.add_argument("--num-frames", type=int, default=16)
     parser.add_argument("--first-mask-within-frame-budget", action="store_true")
     parser.add_argument("--outline-thickness", type=int, default=3)

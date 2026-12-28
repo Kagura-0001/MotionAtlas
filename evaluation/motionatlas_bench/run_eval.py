@@ -4,18 +4,39 @@ import argparse
 import os
 from pathlib import Path
 
-from .infer_captions import QWEN_DEFAULT_MAX_PIXELS, run_caption_inference
+from .infer_captions import PROMPT_PRESETS, QWEN_DEFAULT_MAX_PIXELS, resolve_frame_labels, run_caption_inference
 from .io_utils import dump_json, utc_now
 from .judge_captions import run_caption_judging
+from .score import format_metrics_summary
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run MotionAtlas-Bench caption-to-judge evaluation.")
     parser.add_argument("--data-root", type=Path, required=True, help="MotionAtlas-Bench release directory")
     parser.add_argument("--mcqs", type=Path, default=None, help="Path to mcqs.jsonl")
+    parser.add_argument("--aspect-labels", type=Path, default=None, help="Optional aspect_labels.csv for per-aspect scoring")
     parser.add_argument("--target-masks", type=Path, default=None, help="Path to target_masks.jsonl.gz")
     parser.add_argument("--output", type=Path, required=True, help="Output directory")
     parser.add_argument("--setting", choices=["first_mask", "overlay_all"], default="first_mask")
+    parser.add_argument(
+        "--prompt-preset",
+        choices=list(PROMPT_PRESETS),
+        default="benchmark",
+        help="Prompt preset: 'benchmark' (default for off-the-shelf baselines), 'short' (training prompt for MotionAtlas-4B), or 'detailed'.",
+    )
+    parser.add_argument(
+        "--frame-labels",
+        dest="frame_labels",
+        action="store_true",
+        default=None,
+        help="Force inserting 'Frame 1:', 'Frame 2:', ... text labels before each image.",
+    )
+    parser.add_argument(
+        "--no-frame-labels",
+        dest="frame_labels",
+        action="store_false",
+        help="Omit 'Frame 1:' text labels between images (automatically applied for --prompt-preset short).",
+    )
     parser.add_argument("--num-frames", type=int, default=16)
     parser.add_argument(
         "--first-mask-within-frame-budget",
@@ -68,6 +89,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--judge-max-tokens", type=int, default=256)
     parser.add_argument("--judge-temperature", type=float, default=0.0)
     parser.add_argument("--judge-top-p", type=float, default=1.0)
+    parser.add_argument(
+        "--judge-disable-thinking",
+        action="store_true",
+        help="Send chat_template_kwargs={'enable_thinking': False} for OpenAI-compatible local reasoning judges.",
+    )
 
     parser.add_argument("--limit", type=int, default=0, help="Limit number of MCQs after loading")
     parser.add_argument("--limit-samples", type=int, default=0, help="Limit number of sample groups after loading")
@@ -80,6 +106,14 @@ def parse_args() -> argparse.Namespace:
 def normalize_args(args: argparse.Namespace) -> argparse.Namespace:
     args.data_root = args.data_root.resolve()
     args.mcqs = (args.mcqs or args.data_root / "mcqs.jsonl").resolve()
+    default_aspect = args.data_root / "aspect_labels.csv"
+    alt_aspect = args.data_root / "annotations" / "aspect_labels.csv"
+    if args.aspect_labels is not None:
+        args.aspect_labels = args.aspect_labels.resolve()
+    elif default_aspect.is_file():
+        args.aspect_labels = default_aspect.resolve()
+    elif alt_aspect.is_file():
+        args.aspect_labels = alt_aspect.resolve()
     args.target_masks = (args.target_masks or args.data_root / "target_masks.jsonl.gz").resolve()
     args.output = args.output.resolve()
     args.captions_path = args.output / "captions.jsonl"
@@ -106,8 +140,11 @@ def dump_run_config(args: argparse.Namespace) -> None:
             "judge_predictions_path": str(args.judge_predictions_path),
             "metrics_path": str(args.metrics_path),
             "setting": args.setting,
+            "prompt_preset": args.prompt_preset,
+            "frame_labels": resolve_frame_labels(args.prompt_preset, args.frame_labels),
             "num_frames": args.num_frames,
             "first_mask_within_frame_budget": args.first_mask_within_frame_budget,
+            "aspect_labels": str(args.aspect_labels) if args.aspect_labels else None,
             "caption_model": args.caption_model,
             "caption_base_url": args.caption_base_url,
             "caption_workers": args.caption_workers,
@@ -117,6 +154,7 @@ def dump_run_config(args: argparse.Namespace) -> None:
             "judge_base_url": args.judge_base_url,
             "judge_workers": args.judge_workers,
             "judge_max_tokens": args.judge_max_tokens,
+            "judge_disable_thinking": args.judge_disable_thinking,
             "resume": args.resume,
             "overwrite": args.overwrite,
             "dry_run": args.dry_run,
@@ -138,8 +176,7 @@ def main() -> None:
     print(
         f"wrote captions to {args.captions_path}; "
         f"wrote judge results to {args.judge_predictions_path}; "
-        f"weighted_score={metrics['weighted_score']:.4f}, "
-        f"accuracy={metrics['accuracy']:.4f} ({metrics['correct']}/{metrics['total']})"
+        f"{format_metrics_summary(metrics)}"
     )
 
 

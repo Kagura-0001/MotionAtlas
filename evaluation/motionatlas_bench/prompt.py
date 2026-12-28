@@ -64,13 +64,13 @@ def parse_answer_letter(raw_response: str, num_options: int) -> tuple[Optional[s
                     return letter, ord(letter) - ord("A")
 
     patterns = [
-        r'"answer"\s*:\s*"([A-Za-z])"',
-        r"'answer'\s*:\s*'([A-Za-z])'",
-        r"(?:answer|choice|option)\s*[:：]?\s*\(?([A-Za-z])\)?",
-        r"\b([A-Z])\b",
+        (r'"answer"\s*:\s*"([A-Za-z])"', re.IGNORECASE),
+        (r"'answer'\s*:\s*'([A-Za-z])'", re.IGNORECASE),
+        (r"(?:answer|choice|option)\s*[:：]?\s*\(?([A-Za-z])\)?(?:\b|$)", re.IGNORECASE),
+        (r"(?:^|\n)\s*\(?([A-Z])\)?\.?\s*(?:$|\n)", 0),
     ]
-    for pattern in patterns:
-        for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+    for pattern, flags in patterns:
+        for match in re.finditer(pattern, text, flags=flags):
             letter = match.group(1).upper()
             if letter in allowed:
                 return letter, ord(letter) - ord("A")
